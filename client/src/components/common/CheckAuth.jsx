@@ -6,23 +6,12 @@ const CheckAuth = ({ isAuthenticated, user, children }) => {
   const location = useLocation();
   const currentPath = location.pathname;
 
-  // Allow unauthenticated users to access authentication pages
+  // Allow unauthenticated users on authentication pages
   if (!isAuthenticated && currentPath.startsWith("/auth")) {
     return children;
   }
 
-  // Allow unauthenticated users to access public shopping pages
-  if (
-    !isAuthenticated &&
-    (
-      currentPath === "/" ||
-      currentPath.startsWith("/shop")
-    )
-  ) {
-    return children;
-  }
-
-  // Redirect unauthenticated users away from protected pages
+  // Redirect unauthenticated users from protected pages
   if (!isAuthenticated) {
     return <Navigate to="/auth/login" replace />;
   }
@@ -35,8 +24,8 @@ const CheckAuth = ({ isAuthenticated, user, children }) => {
   // Prevent non-admin users from accessing admin routes
   if (
     isAuthenticated &&
-    user?.role !== "admin" &&
-    currentPath.startsWith("/admin")
+    currentPath.startsWith("/admin") &&
+    user?.role !== "admin"
   ) {
     return <Navigate to="/unauthPage" replace />;
   }
